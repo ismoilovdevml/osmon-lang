@@ -1,0 +1,360 @@
+// Osmon hisoblagich
+// Butun mantiq Osmon tilida: leksik tahlil, sintaktik tahlil va interfeys.
+// Hech qanday "qil" (eval) ishlatilmaydi - ifoda qo'lda tahlil qilinadi.
+
+// ---------------------------------------------------------------
+// 1. Leksik tahlil - matnni bo'laklarga ajratish
+// ---------------------------------------------------------------
+
+funksiya raqammi(b) {
+    qaytar "0123456789".indexOf(b) >= 0;
+}
+
+funksiya bolaklash(matn) {
+    joy oqimlar = [];
+    joy i = 0;
+
+    qachonki (i < matn.length) {
+        joy b = matn.charAt(i);
+
+        agar (b == " ") {
+            i = i + 1;
+            tashla;
+        }
+
+        agar (raqammi(b) yoki b == ".") {
+            joy son = "";
+            joy nuqta = 0;
+            qachonki (i < matn.length va (raqammi(matn.charAt(i)) yoki matn.charAt(i) == ".")) {
+                agar (matn.charAt(i) == ".") {
+                    nuqta = nuqta + 1;
+                }
+                son = son + matn.charAt(i);
+                i = i + 1;
+            }
+            agar (nuqta > 1) {
+                otvor yangi Error("Sonda ortiqcha nuqta");
+            }
+            agar (son == ".") {
+                otvor yangi Error("Nuqtadan keyin raqam kutilgan");
+            }
+            oqimlar.push({ xil: "son", qiy: parseFloat(son) });
+            tashla;
+        }
+
+        agar ("+-*/%()".indexOf(b) >= 0) {
+            oqimlar.push({ xil: "belgi", qiy: b });
+            i = i + 1;
+            tashla;
+        }
+
+        otvor yangi Error("Notanish belgi: " + b);
+    }
+
+    qaytar oqimlar;
+}
+
+// ---------------------------------------------------------------
+// 2. Sintaktik tahlil - amallar ustuvorligi bilan
+//    qoshuv    -> kopaytuv (("+" | "-") kopaytuv)*
+//    kopaytuv  -> birlamchi (("*" | "/" | "%") birlamchi)*
+//    birlamchi -> ("-" | "+") birlamchi | son | "(" qoshuv ")"
+// ---------------------------------------------------------------
+
+joy oqim = [];
+joy joyi = 0;
+
+funksiya joriy() {
+    agar (joyi < oqim.length) {
+        qaytar oqim[joyi];
+    }
+    qaytar nol;
+}
+
+funksiya qoshuv() {
+    joy chap = kopaytuv();
+    qachonki (joriy() != nol va (joriy().qiy == "+" yoki joriy().qiy == "-")) {
+        joy amal = joriy().qiy;
+        joyi = joyi + 1;
+        joy ong = kopaytuv();
+        agar (amal == "+") {
+            chap = chap + ong;
+        } unda {
+            chap = chap - ong;
+        }
+    }
+    qaytar chap;
+}
+
+funksiya kopaytuv() {
+    joy chap = birlamchi();
+    qachonki (joriy() != nol va (joriy().qiy == "*" yoki joriy().qiy == "/" yoki joriy().qiy == "%")) {
+        joy amal = joriy().qiy;
+        joyi = joyi + 1;
+        joy ong = birlamchi();
+
+        agar (amal == "*") {
+            chap = chap * ong;
+        } unda agar (amal == "/") {
+            agar (ong == 0) {
+                otvor yangi Error("Nolga bo'lib bo'lmaydi");
+            }
+            chap = chap / ong;
+        } unda {
+            agar (ong == 0) {
+                otvor yangi Error("Nolga bo'lib bo'lmaydi");
+            }
+            chap = chap % ong;
+        }
+    }
+    qaytar chap;
+}
+
+funksiya birlamchi() {
+    joy belgi = joriy();
+
+    agar (belgi == nol) {
+        otvor yangi Error("Ifoda tugallanmagan");
+    }
+
+    agar (belgi.qiy == "-") {
+        joyi = joyi + 1;
+        qaytar -birlamchi();
+    }
+
+    agar (belgi.qiy == "+") {
+        joyi = joyi + 1;
+        qaytar birlamchi();
+    }
+
+    agar (belgi.xil == "son") {
+        joyi = joyi + 1;
+        qaytar belgi.qiy;
+    }
+
+    agar (belgi.qiy == "(") {
+        joyi = joyi + 1;
+        joy ichki = qoshuv();
+        agar (joriy() == nol yoki joriy().qiy != ")") {
+            otvor yangi Error("Qavs yopilmagan");
+        }
+        joyi = joyi + 1;
+        qaytar ichki;
+    }
+
+    otvor yangi Error("Kutilmagan belgi: " + belgi.qiy);
+}
+
+funksiya hisoblash(matn) {
+    oqim = bolaklash(matn);
+    joyi = 0;
+
+    agar (oqim.length == 0) {
+        otvor yangi Error("Ifoda bo'sh");
+    }
+
+    joy natija = qoshuv();
+
+    agar (joyi < oqim.length) {
+        otvor yangi Error("Ortiqcha belgi: " + oqim[joyi].qiy);
+    }
+
+    qaytar natija;
+}
+
+funksiya sonniBezash(x) {
+    agar (!isFinite(x)) {
+        otvor yangi Error("Natija chegaradan chiqdi");
+    }
+    joy yaxlit = Matematika.round(x * 1000000000) / 1000000000;
+    qaytar yaxlit.toString();
+}
+
+// ---------------------------------------------------------------
+// 3. Interfeys
+// ---------------------------------------------------------------
+
+joy panel = dokument.idDanElementOl("ekran");
+joy ifodaEkran = dokument.idDanElementOl("ifoda");
+joy natijaEkran = dokument.idDanElementOl("natija");
+joy tasmaRoyxat = dokument.idDanElementOl("tasma");
+joy kalitlar = dokument.klassdanElementOl("kalit");
+
+joy ifodaMatn = "";
+
+funksiya chiroyli(matn) {
+    joy chiqish = "";
+    uchun (joy i = 0; i < matn.length; i++) {
+        joy b = matn.charAt(i);
+        agar (b == "*") {
+            chiqish = chiqish + "×";
+        } unda agar (b == "/") {
+            chiqish = chiqish + "÷";
+        } unda agar (b == "-") {
+            chiqish = chiqish + "−";
+        } unda agar (b == "%") {
+            chiqish = chiqish + " mod ";
+        } unda {
+            chiqish = chiqish + b;
+        }
+    }
+    qaytar chiqish;
+}
+
+funksiya yangilash() {
+    ifodaEkran.textContent = chiroyli(ifodaMatn);
+
+    agar (ifodaMatn == "") {
+        natijaEkran.textContent = "0";
+        panel.setAttribute("data-holat", "bosh");
+        qaytar;
+    }
+
+    urin {
+        natijaEkran.textContent = sonniBezash(hisoblash(ifodaMatn));
+        panel.setAttribute("data-holat", "tayyor");
+    } tut (xatolik) {
+        natijaEkran.textContent = "…";
+        panel.setAttribute("data-holat", "chala");
+    }
+}
+
+funksiya belgiQosh(b) {
+    ifodaMatn = ifodaMatn + b;
+    yangilash();
+}
+
+funksiya ortga() {
+    ifodaMatn = ifodaMatn.kes(0, -1);
+    yangilash();
+}
+
+funksiya tozalash() {
+    ifodaMatn = "";
+    yangilash();
+}
+
+funksiya hisobla() {
+    agar (ifodaMatn == "") {
+        qaytar;
+    }
+
+    urin {
+        joy matn = sonniBezash(hisoblash(ifodaMatn));
+        tasmagaYoz(chiroyli(ifodaMatn), matn, ifodaMatn);
+        ifodaMatn = matn;
+        yangilash();
+        panel.classList.add("uchdi");
+        setTimeout(() => {
+            panel.classList.remove("uchdi");
+        }, 360);
+    } tut (xatolik) {
+        natijaEkran.textContent = xatolik.message;
+        panel.setAttribute("data-holat", "xato");
+    }
+}
+
+funksiya tasmagaYoz(korinish, natija, xom) {
+    joy qator = dokument.elementYarat("li");
+    qator.className = "tasma-qator";
+    qator.setAttribute("data-xom", xom);
+
+    joy chap = dokument.elementYarat("span");
+    chap.className = "tasma-ifoda";
+    chap.textContent = korinish;
+
+    joy ong = dokument.elementYarat("span");
+    ong.className = "tasma-natija";
+    ong.textContent = natija;
+
+    qator.appendChild(chap);
+    qator.appendChild(ong);
+
+    qator.ishlovQosh("click", () => {
+        ifodaMatn = qator.getAttribute("data-xom");
+        yangilash();
+    });
+
+    tasmaRoyxat.prepend(qator);
+    tasmaRoyxat.setAttribute("data-tola", "ha");
+
+    qachonki (tasmaRoyxat.children.length > 14) {
+        tasmaRoyxat.removeChild(tasmaRoyxat.lastElementChild);
+    }
+}
+
+funksiya yorit(belgi, amal) {
+    uchun (joy i = 0; i < kalitlar.length; i++) {
+        joy k = kalitlar[i];
+        joy mos = yoq;
+
+        agar (belgi != "" va k.getAttribute("data-belgi") == belgi) {
+            mos = ha;
+        }
+        agar (amal != "" va k.getAttribute("data-amal") == amal) {
+            mos = ha;
+        }
+
+        agar (mos) {
+            k.classList.add("bosildi");
+            setTimeout(() => {
+                k.classList.remove("bosildi");
+            }, 150);
+        }
+    }
+}
+
+funksiya amalniBajar(amal) {
+    agar (amal == "tozalash") {
+        tozalash();
+    } unda agar (amal == "ortga") {
+        ortga();
+    } unda agar (amal == "hisobla") {
+        hisobla();
+    }
+}
+
+uchun (joy i = 0; i < kalitlar.length; i++) {
+    joy kalit = kalitlar[i];
+    kalit.ishlovQosh("click", () => {
+        joy amal = kalit.getAttribute("data-amal");
+        agar (amal != nol) {
+            amalniBajar(amal);
+        } unda {
+            belgiQosh(kalit.getAttribute("data-belgi"));
+        }
+    });
+}
+
+dokument.ishlovQosh("keydown", (hodisa) => {
+    joy tugma = hodisa.key;
+
+    agar (tugma.length == 1 va "0123456789+-*/%().".indexOf(tugma) >= 0) {
+        hodisa.preventDefault();
+        belgiQosh(tugma);
+        yorit(tugma, "");
+        qaytar;
+    }
+
+    agar (tugma == "Enter" yoki tugma == "=") {
+        hodisa.preventDefault();
+        hisobla();
+        yorit("", "hisobla");
+        qaytar;
+    }
+
+    agar (tugma == "Backspace") {
+        hodisa.preventDefault();
+        ortga();
+        yorit("", "ortga");
+        qaytar;
+    }
+
+    agar (tugma == "Escape" yoki tugma == "Delete") {
+        hodisa.preventDefault();
+        tozalash();
+        yorit("", "tozalash");
+    }
+});
+
+yangilash();

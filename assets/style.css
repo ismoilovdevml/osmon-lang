@@ -1,0 +1,377 @@
+:root {
+    --tun-0: #070a12;
+    --tun-1: #0d1322;
+    --tun-2: #141d31;
+    --chiziq: #1f2b45;
+    --matn: #e8eefa;
+    --soya: #7d8ca8;
+    --nur: #7aa2ff;
+    --somon: #f2c078;
+    --qizil: #ff8080;
+
+    --radius: 14px;
+    --oraliq: 10px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 40px 20px;
+    background: var(--tun-0);
+    color: var(--matn);
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Sarlavha ---------- */
+
+.bosh {
+    text-align: center;
+}
+
+.nishon {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.42em;
+    text-transform: lowercase;
+    color: var(--matn);
+}
+
+.yulduz {
+    color: var(--somon);
+    letter-spacing: 0;
+}
+
+.izoh {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--soya);
+}
+
+/* ---------- Tuzilma ---------- */
+
+.maydon {
+    display: grid;
+    grid-template-columns: 340px 280px;
+    gap: 20px;
+    align-items: start;
+}
+
+.karta {
+    background: var(--tun-1);
+    border: 1px solid var(--chiziq);
+    border-radius: calc(var(--radius) + 6px);
+    padding: var(--oraliq);
+}
+
+/* ---------- Ekran ---------- */
+
+.ekran {
+    position: relative;
+    padding: 26px 16px 22px;
+    min-height: 132px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 10px;
+    overflow: hidden;
+}
+
+.ifoda {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--soya);
+    text-align: right;
+    min-height: 20px;
+    word-break: break-all;
+}
+
+.natija {
+    font-size: 42px;
+    font-weight: 200;
+    line-height: 1.1;
+    text-align: right;
+    word-break: break-all;
+    transition: color 0.18s ease;
+}
+
+/* Ufq chizig'i: ifoda holatini bildiradi */
+.ufq {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 12px;
+    height: 1px;
+    background: var(--chiziq);
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ekran[data-holat='chala'] .natija {
+    color: var(--soya);
+}
+
+.ekran[data-holat='tayyor'] .natija {
+    color: var(--somon);
+}
+
+.ekran[data-holat='tayyor'] .ufq {
+    background: var(--somon);
+    box-shadow: 0 0 18px 1px rgba(242, 192, 120, 0.35);
+}
+
+.ekran[data-holat='xato'] .natija {
+    color: var(--qizil);
+    font-size: 18px;
+    font-weight: 400;
+}
+
+.ekran[data-holat='xato'] .ufq {
+    background: var(--qizil);
+    box-shadow: 0 0 18px 1px rgba(255, 128, 128, 0.3);
+}
+
+.ekran.uchdi .natija {
+    animation: kotarilish 0.36s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes kotarilish {
+    from {
+        transform: translateY(10px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* ---------- Kalitlar ---------- */
+
+.kalitlar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.kalit {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: var(--tun-2);
+    color: var(--matn);
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 400;
+    height: 58px;
+    cursor: pointer;
+    transition: background 0.12s ease, transform 0.08s ease, color 0.12s ease;
+}
+
+.kalit:hover {
+    background: #1b2742;
+}
+
+.kalit:active,
+.kalit.bosildi {
+    background: #24345a;
+    transform: translateY(1px);
+}
+
+.kalit:focus-visible {
+    outline: none;
+    border-color: var(--nur);
+}
+
+.kalit--amal {
+    color: var(--nur);
+}
+
+.kalit--boshqa {
+    background: transparent;
+    color: var(--soya);
+    font-size: 16px;
+}
+
+.kalit--boshqa:hover {
+    background: var(--tun-2);
+    color: var(--matn);
+}
+
+.kalit--teng {
+    grid-column: span 4;
+    height: 48px;
+    background: var(--somon);
+    color: var(--tun-0);
+    font-weight: 600;
+}
+
+.kalit--teng:hover {
+    background: #ffd08c;
+}
+
+.kalit--teng:active,
+.kalit--teng.bosildi {
+    background: #e0ac62;
+}
+
+/* ---------- Tasma ---------- */
+
+.tasma-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 4px 2px;
+}
+
+.sarlavha {
+    margin: 0;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--soya);
+}
+
+.tasma {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.tasma-qator {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    animation: kirish 0.22s ease;
+}
+
+.tasma-qator:hover {
+    background: var(--tun-1);
+}
+
+.tasma-ifoda {
+    color: var(--soya);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tasma-natija {
+    color: var(--matn);
+    flex-shrink: 0;
+}
+
+@keyframes kirish {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tasma-bosh {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--soya);
+}
+
+.tasma[data-tola='ha'] + .tasma-bosh {
+    display: none;
+}
+
+/* ---------- Tugmalar ro'yxati ---------- */
+
+.tugmalar-royxati {
+    margin: 4px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--chiziq);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+}
+
+.tugmalar-royxati > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.tugmalar-royxati dt {
+    color: var(--matn);
+}
+
+.tugmalar-royxati dd {
+    margin: 0;
+    color: var(--soya);
+}
+
+/* ---------- Quyi qism ---------- */
+
+.quyi {
+    display: flex;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--soya);
+}
+
+.quyi a {
+    color: var(--soya);
+    text-decoration: none;
+    border-bottom: 1px solid var(--chiziq);
+}
+
+.quyi a:hover {
+    color: var(--matn);
+    border-bottom-color: var(--somon);
+}
+
+/* ---------- Mobil ---------- */
+
+@media (max-width: 680px) {
+    body {
+        justify-content: flex-start;
+        padding: 28px 16px;
+    }
+
+    .maydon {
+        grid-template-columns: minmax(0, 340px);
+    }
+
+    .tasma {
+        max-height: 180px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

@@ -1,80 +1,78 @@
-<p align="center"><h1 align="center">Osmon</h1></p>
+# Osmon hisoblagich
 
-<p align="center"><h3 align="center">Programming Language | Dasturlash Tili</h3></p>
+Brauzerda ishlaydigan hisoblagich. Butun mantiq — leksik tahlil, ifoda tahlilchisi va interfeys — [Osmon](https://osmon.dev) dasturlash tilida yozilgan.
 
-<p align="center">O'zbek boshlang'ichlari uchun o'rgatuvchi til | Language made for uzbek learners</p>
+![Osmon hisoblagich](assets/screenshot.png)
 
-<p align="center"><a href="https://osmon.dev">Website</a> | <a href="https://wiki.osmon.dev">Wiki</a></p>
+## Nima bor
 
-<p align="center"><b align="center">Xissasini qo'shayotganlar:</b></p>
+- **Haqiqiy ifoda tahlilchisi.** `eval` ishlatilmaydi. Tokenizer va rekursiv-tushuvchi parser amallar ustuvorligini, qavslarni va unar minusni o'zi hisoblaydi: `2+3*4 = 14`, `(2+3)*4 = 20`, `2*-3 = -6`.
+- **Aniq xatoliklar.** `1/0` → *Nolga bo'lib bo'lmaydi*, `(1+2` → *Qavs yopilmagan*.
+- **Jonli natija.** Ifoda to'g'ri bo'lishi bilan ekran ostidagi ufq chizig'i yonadi va natija ko'rinadi — `=` bosishdan oldin.
+- **Klaviatura.** `0-9 . ( ) + - * / %`, `Enter`, `Backspace`, `Esc`.
+- **Tasma.** Oxirgi 14 ta hisob saqlanadi; qayta ishlatish uchun ustiga bosing.
+- **Suzuvchi nuqta tuzatilgan.** `0.1+0.2 = 0.3`.
 
-<p align="center"><a href="https://github.com/uwussimo">UwUssimo (birinchi muallif)</a> | <a href="https://github.com/MrAbdurakhimov">Mukhammadyusuf (osmon-react)</a> | <a href="https://github.com/saidofficial">Fromgodd (hozirgi muallif)</a> | <a href="https://github.com/genemators">Genemator (osmon-script)</a></p>
-<p align="center"><h3 align="center">Osmon langni o'rnatish</h3></p>
+<img src="assets/screenshot-xato.png" width="420" alt="Xatolik holati">
 
-<p align="center"><h3 align="center">Windows/Powershell uchun</h3></p>
+## Ishga tushirish
 
 ```bash
+git clone https://github.com/ismoilovdevml/osmon-lang.git
+cd osmon-lang
+python3 -m http.server 8000
+```
+
+So'ng <http://localhost:8000> ni oching.
+
+> Osmon fayli `fetch` orqali yuklanadi, shuning uchun `index.html` ni to'g'ridan-to'g'ri ochish emas, HTTP server kerak.
+
+## Tuzilishi
+
+```text
+index.html              — belgilash (markup)
+assets/style.css        — uslublar
+src/calculator.osmon    — butun mantiq, Osmon tilida
+osmon/osmonscript.js    — Osmonscript ish vaqti (brauzerda transpilyatsiya qiladi)
+```
+
+`osmonscript.js` sahifadagi `<script type="text/x-osmonscript">` teglarini topadi, manbani JavaScriptga o'giradi va ishga tushiradi. Ya'ni qurish (build) bosqichi yo'q.
+
+## Grammatika
+
+```text
+qoshuv    -> kopaytuv (("+" | "-") kopaytuv)*
+kopaytuv  -> birlamchi (("*" | "/" | "%") birlamchi)*
+birlamchi -> ("-" | "+") birlamchi | son | "(" qoshuv ")"
+```
+
+Har bir qoida — [`src/calculator.osmon`](src/calculator.osmon) dagi bitta funksiya:
+
+```js
+funksiya kopaytuv() {
+    joy chap = birlamchi();
+    qachonki (joriy() != nol va joriy().qiy == "*") {
+        joyi = joyi + 1;
+        chap = chap * birlamchi();
+    }
+    qaytar chap;
+}
+```
+
+## Osmon tili
+
+O'zbekcha sintaksisli dasturlash tili: `funksiya`, `agar`/`unda`, `qachonki`, `joy`, `qaytar`, `urin`/`tut`.
+
+[Sayt](https://osmon.dev) · [Wiki](https://wiki.osmon.dev) · [VSCode kengaytmasi](https://marketplace.visualstudio.com/items?itemName=osmon.osmon)
+
+O'rnatish:
+
+```bash
+# macOS / Linux
+curl -fsSL https://sh.osmon.dev/install.sh | sh
+
+# Windows (PowerShell)
 iwr https://sh.osmon.dev/install.ps1 -useb | iex
 ```
 
-<p align="center"><h3 align="center">*NIX/Bash uchun</h3></p>
-
-```bash
-curl -fsSL https://sh.osmon.dev/install.sh | sh
-```
-<p> <h3>Osmon Lang VSCode Kengaytmasi</h3></p>
-
-[Osmon Lang VSCode Kengaytmasini o'rnatish](https://marketplace.visualstudio.com/items?itemName=osmon.osmon)
-
-## Maqsad
-* **O'zbekona sintaksis**
-* **Rust bilan integratsiya**
-* **O'rganish darajasini oshirish**
-* **Virtual Mashinani OOP ga moslash**
-
-## Holis (istamaymiz)
-* Judayam haddan ortiq ko'p resurslar ko'paytirish
-* JIT kompilyatsiya
-* Baytkod fayllarni yaratish
-
-
-# Misol
-
-```
-funksiya faktorial(n) {
-    agar n == 0 {
-        qaytar 1;
-    }
-    qaytar faktorial(n - 1) * n;
-} 
-
-klass Faktorial {
-    funksiya yarat(v) {
-        shu._v = v;
-        qaytar shu;
-    }
-
-    funksiya qiymat() {
-        agar shu._v == 0 {
-            qaytar 1;
-        }
-
-        joy f = Faktorial(shu._v - 1);
-        joy v = shu._v;
-
-
-        qaytar f.qiymat() * v;
-    }
-}
-
-funksiya asosiy() {
-    yoz("Klasslik faktorial(5) = ",Faktorial(5).qiymat());
-    yoz("Rekursiv faktorial(5) = ",faktorial(5));
-}
-```
-
-<h2 align="center">Programming Language | Dasturlash Tili</h2>
-<p align="center"><b><a href="https://xinux.uz" target="_blank">Xinux Jamiyati</a> tomonidan yaratilgan Dasturlash tili [osmon-lang].</b></p>
-
-
-
+Til [Xinux jamiyati](https://xinux.uz) tomonidan ishlab chiqilgan. Osmonscript ish vaqti MIT litsenziyasi ostida.
